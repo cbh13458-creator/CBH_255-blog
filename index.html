@@ -585,6 +585,61 @@
   }
   .post-nav__title.is-disabled{color:var(--gray-light)}
 
+  /* ===== 圣诞文章：看 / 不看 选择卡片 ===== */
+  .xmas-choice{
+    max-width:var(--measure);margin:0 auto 40px;padding:0 28px;
+  }
+  .xmas-choice__card{
+    border:1px solid var(--ink);border-radius:18px;padding:40px 32px;
+    text-align:center;background:var(--paper);
+    position:relative;overflow:hidden;
+  }
+  .xmas-choice__card::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(circle at 20% 30%, var(--line) 1.5px, transparent 1.5px),
+                     radial-gradient(circle at 70% 60%, var(--line) 1.5px, transparent 1.5px),
+                     radial-gradient(circle at 40% 80%, var(--line) 1.5px, transparent 1.5px),
+                     radial-gradient(circle at 85% 20%, var(--line) 1.5px, transparent 1.5px),
+                     radial-gradient(circle at 60% 15%, var(--line) 1.5px, transparent 1.5px);
+    opacity:.5;
+  }
+  .xmas-choice__icon{
+    font-family:var(--calligraphy);font-size:48px;color:var(--ink);
+    margin-bottom:16px;position:relative;
+  }
+  .xmas-choice__text{
+    font-family:var(--serif);font-size:19px;line-height:1.9;color:var(--ink);
+    margin-bottom:8px;position:relative;
+  }
+  .xmas-choice__sub{
+    font-size:14px;color:var(--gray);margin-bottom:28px;position:relative;
+  }
+  .xmas-choice__btns{
+    display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative;
+  }
+  .xmas-btn{
+    font-family:var(--serif);font-size:16px;letter-spacing:.12em;
+    padding:14px 44px;border-radius:99px;cursor:pointer;
+    border:1px solid var(--ink);background:var(--paper);color:var(--ink);
+    transition:background-color .3s ease,color .3s ease,transform .2s ease;
+  }
+  .xmas-btn:hover{transform:translateY(-2px)}
+  .xmas-btn--primary{background:var(--ink);color:var(--paper)}
+  .xmas-btn--primary:hover{opacity:.88}
+  .xmas-btn--ghost:hover{background:var(--wash)}
+  .xmas-frame-wrap{
+    max-width:960px;margin:0 auto 48px;padding:0 28px;
+  }
+  .xmas-frame{
+    width:100%;border:1px solid var(--ink);border-radius:18px;overflow:hidden;
+    aspect-ratio:9/16;max-height:82vh;
+  }
+  .xmas-frame iframe{width:100%;height:100%;border:0;display:block}
+  .xmas-reopen{
+    text-align:center;margin-bottom:32px;
+  }
+  .xmas-reopen button{font-size:13px;padding:8px 24px}
+
   /* 阅读进度 */
   .progress{
     position:fixed;top:0;left:0;height:2px;width:0;background:var(--ink);z-index:60;
@@ -1357,6 +1412,21 @@
         "如果你也想给群配一个不闹脾气、会签到、掉线会自己爬起来的机器人，可以来群里聊：1098616164。或者直接去仓库看代码，照着脚本装一遍。",
         "技术不是目的。让一群人聊得开心一点，让深夜还有人接话，才是。"
       ]
+    },
+    {
+      id: 5,
+      title: "圣诞来信",
+      date: "2026.12.18",
+      tag: "节日",
+      image: "images/post-christmas.svg",
+      alt: "一封圣诞来信",
+      excerpt: "圣诞节快到了。有一封信，想一起过圣诞的你，要不要拆开看看？",
+      christmas: "christmas.html",
+      content: [
+        "圣诞节快到了。街上开始有灯，有树，有那种每年这个时候才会出现的、软软的气氛。",
+        "我写了一封信，不长，但花了点心思。里面有一棵会亮的圣诞树，还有一些想对你说的话。",
+        "要看吗？"
+      ]
     }
   ];
 
@@ -1583,6 +1653,21 @@
           '</div>' +
         '</div></div>' : '') +
       '<div class="post-body">' + paras + '</div>' +
+      (post.christmas ?
+        '<div class="xmas-choice" id="xmasChoice" data-reveal>' +
+          '<div class="xmas-choice__card">' +
+            '<div class="xmas-choice__icon">❄</div>' +
+            '<div class="xmas-choice__text">想一起过圣诞的你，<br>有一封信要给你。</div>' +
+            '<div class="xmas-choice__sub">点开「看」，就可以拆开这封信了。</div>' +
+            '<div class="xmas-choice__btns">' +
+              '<button class="xmas-btn xmas-btn--primary" type="button" id="xmasYes">看</button>' +
+              '<button class="xmas-btn xmas-btn--ghost" type="button" id="xmasNo">不看</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="xmas-frame-wrap" id="xmasFrameWrap" style="display:none">' +
+          '<div class="xmas-frame"><iframe src="' + esc(post.christmas) + '" title="圣诞来信" loading="lazy"></iframe></div>' +
+        '</div>' : '') +
       '<div class="post-end" data-reveal><span class="post-end__line"></span><span class="post-end__sign">— 脆香米</span><span class="post-end__line"></span></div>' +
       '<nav class="post-nav" aria-label="文章切换" data-reveal>' +
         (prev
@@ -1599,6 +1684,33 @@
 
     // 加载并渲染 Cusdis 留言板
     loadCusdis();
+
+    // ===== 圣诞文章：看 / 不看 交互 =====
+    if(post.christmas){
+      var xmasChoice = document.getElementById("xmasChoice");
+      var xmasWrap = document.getElementById("xmasFrameWrap");
+      var xmasYes = document.getElementById("xmasYes");
+      var xmasNo = document.getElementById("xmasNo");
+      if(xmasYes){
+        xmasYes.addEventListener("click", function(){
+          xmasChoice.style.display = "none";
+          xmasWrap.style.display = "";
+          xmasWrap.setAttribute("data-reveal", "");
+          observeReveal();
+          setTimeout(function(){
+            xmasWrap.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
+          }, 80);
+        });
+      }
+      if(xmasNo){
+        xmasNo.addEventListener("click", function(){
+          xmasChoice.querySelector(".xmas-choice__text").innerHTML = "没关系，<br>信会一直放在这里。";
+          xmasChoice.querySelector(".xmas-choice__sub").textContent = "什么时候想看，再回来就好。";
+          xmasNo.style.display = "none";
+          xmasYes.textContent = "现在想看";
+        });
+      }
+    }
   }
 
   /* ===== 渲染：关于 ===== */
