@@ -5170,4 +5170,15 @@ if(document.readyState==='loading'){
 setTimeout(hideLoading,8000);
 </script>
 
+
+<script>
+// 防止 bfcache 恢复导致页面卡住
+window.addEventListener('pageshow', function(e){
+  if(e.persisted){
+    // 页面从 bfcache 恢复，强制刷新
+    window.location.reload();
+  }
+});
+</script>
+
 </body></html>

@@ -1690,7 +1690,7 @@
       var xmasNo = document.getElementById("xmasNo");
       if(xmasYes){
         xmasYes.addEventListener("click", function(){
-          window.location.href = post.christmas;
+          window.location.href = post.christmas + "?t=" + Date.now();
         });
       }
       if(xmasNo){
