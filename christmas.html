@@ -5099,4 +5099,57 @@ if(texture2D(uWindowMask,vWindowUv).g<.25)discard;`)},v.customProgramCacheKey=()
 
 
 
+
+<script>
+// 超时降级：10 秒后如果信封还不可交互，强制显示贺卡
+(function(){
+  function forceCard(){
+    var dataEl = document.getElementById('card-data');
+    if(!dataEl) return;
+    var data;
+    try { data = JSON.parse(dataEl.textContent); } catch(e) { return; }
+    var state = data.state || {};
+
+    // 填充文字
+    var el;
+    if(el = document.getElementById('letter-to')) el.textContent = state.recipient ? '亲爱的' + state.recipient + '：' : '给你：';
+    if(el = document.getElementById('letter-title')) el.textContent = state.title || '圣诞快乐';
+    if(el = document.getElementById('letter-message')) el.textContent = state.message || '';
+    if(el = document.getElementById('letter-sender')) el.textContent = state.sender || '';
+    if(el = document.getElementById('letter-date')) el.textContent = (state.date || '').replace(/-/g, '.');
+
+    // 隐藏信封，显示贺卡
+    var envelope = document.getElementById('envelope-scene');
+    var cardScene = document.getElementById('card-scene');
+    var cardStage = document.getElementById('card-stage');
+    var openBtn = document.getElementById('open-btn');
+
+    if(envelope) { envelope.hidden = true; envelope.style.display = 'none'; }
+    if(cardScene) { cardScene.hidden = false; cardScene.style.display = ''; }
+    if(cardStage) cardStage.dataset.open = 'true';
+    if(openBtn) { openBtn.hidden = false; openBtn.textContent = '合上贺卡'; openBtn.disabled = false; }
+
+    // 封面隐藏，直接显示信纸
+    var cover = document.getElementById('cover');
+    var letterSheet = document.querySelector('.letter-sheet');
+    if(cover) cover.style.display = 'none';
+    if(letterSheet) letterSheet.style.display = '';
+
+    // 背景改为浅色
+    document.body.style.background = '#faf9f7';
+    document.body.dataset.scene = 'card';
+    document.body.classList.remove('gift-running');
+  }
+
+  setTimeout(function(){
+    var sealBtn = document.getElementById('seal-open');
+    var envelope = document.getElementById('envelope-scene');
+    // 如果信封还是 hidden 或按钮还是 disabled，强制降级
+    if(!envelope || envelope.hidden || envelope.style.display === 'none' || (sealBtn && sealBtn.disabled)){
+      forceCard();
+    }
+  }, 10000);
+})();
+</script>
+
 </body></html>
