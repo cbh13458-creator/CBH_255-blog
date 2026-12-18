@@ -5073,65 +5073,80 @@ if(texture2D(uWindowMask,vWindowUv).g<.25)discard;`)},v.customProgramCacheKey=()
   Object.defineProperty(window,'WinterLetter',{value:{getState:()=>structuredClone(state),exportHTML,getStats:()=>({scene,editorOpen,open:cardOpen,viewing,giftFlow:giftFlow?.getStats(),paused:tree.paused,elapsed:tree.elapsed,save:fileSave.getStats(),music:{enabled:state.music,playing:!!musicTimer&&audio?.state==='running',context:audio?.state||'unavailable'},viewport:viewport.getStats(),support:supportGate.getStats(),photoCount:photoImages.filter(Boolean).length,photoUpload:photoUpload.getStats(),storageProblem,pointCount:tree.points.length,treeRender:tree.getStats?.()||{renderer:'Canvas2D'},cardRender:cardHost?.getStats()}),seek:(t,clock)=>tree.seek(t,clock)},writable:false});
 })();
 </script>
+
+
+
 <script>
-// WebGL2 降级：不支持时直接显示文字贺卡
+// 强制降级：5 秒后如果信封还不可交互，直接显示文字贺卡
 (function(){
+  function forceShowCard(){
+    var dataEl = document.getElementById('card-data');
+    if(!dataEl) return;
+    var data;
+    try { data = JSON.parse(dataEl.textContent); } catch(e) { return; }
+    var state = data.state || {};
+
+    // 填充文字
+    var el;
+    if(el = document.getElementById('letter-to')) el.textContent = state.recipient ? '亲爱的' + state.recipient + '：' : '给你：';
+    if(el = document.getElementById('letter-title')) el.textContent = state.title || '圣诞快乐';
+    if(el = document.getElementById('letter-message')) el.textContent = state.message || '';
+    if(el = document.getElementById('letter-sender')) el.textContent = state.sender || '';
+    if(el = document.getElementById('letter-date')) el.textContent = (state.date || '').replace(/-/g, '.');
+    if(el = document.getElementById('tree-to')) { el.textContent = state.recipient ? 'To ' + state.recipient : ''; el.hidden = !state.recipient; }
+    if(el = document.getElementById('tree-message')) el.textContent = state.message || '';
+    if(el = document.getElementById('tree-sign')) el.textContent = state.sender || '';
+
+    // 隐藏信封，显示贺卡
+    var envelope = document.getElementById('envelope-scene');
+    var cardScene = document.getElementById('card-scene');
+    var cardStage = document.getElementById('card-stage');
+    var treeScene = document.getElementById('tree-scene');
+    var openBtn = document.getElementById('open-btn');
+
+    if(envelope) { envelope.hidden = true; envelope.style.display = 'none'; }
+    if(treeScene) treeScene.hidden = true;
+    if(cardScene) { cardScene.hidden = false; cardScene.style.display = ''; }
+    if(cardStage) cardStage.dataset.open = 'true';
+    if(openBtn) { openBtn.hidden = false; openBtn.textContent = '合上贺卡'; openBtn.disabled = false; }
+
+    // 封面隐藏，直接显示信纸
+    var cover = document.getElementById('cover');
+    var letterSheet = document.querySelector('.letter-sheet');
+    if(cover) cover.style.display = 'none';
+    if(letterSheet) letterSheet.style.display = '';
+
+    // 隐藏编辑按钮
+    ['replay-btn','pause-btn','photos-btn','sound-btn','preview-btn','exit-preview','clear-screen-btn','edit-btn'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.hidden = true;
+    });
+
+    // 背景改为浅色
+    document.body.style.background = '#faf9f7';
+    document.body.dataset.scene = 'card';
+    document.body.classList.remove('gift-running');
+  }
+
+  // 检测 WebGL2
   var canvas = document.createElement('canvas');
-  var gl = canvas.getContext('webgl2');
-  if(gl) return; // WebGL2 可用，正常走原逻辑
+  var gl = null;
+  try { gl = canvas.getContext('webgl2'); } catch(e) {}
+  if(!gl){
+    // WebGL2 不可用，立即降级
+    forceShowCard();
+    return;
+  }
 
-  // WebGL2 不可用，降级为纯文字贺卡
-  var dataEl = document.getElementById('card-data');
-  if(!dataEl) return;
-  var data;
-  try { data = JSON.parse(dataEl.textContent); } catch(e) { return; }
-  var state = data.state || {};
-
-  // 填充文字
-  var to = document.getElementById('letter-to');
-  var title = document.getElementById('letter-title');
-  var msg = document.getElementById('letter-message');
-  var sender = document.getElementById('letter-sender');
-  var dateEl = document.getElementById('letter-date');
-  var treeTo = document.getElementById('tree-to');
-  var treeMsg = document.getElementById('tree-message');
-  var treeSign = document.getElementById('tree-sign');
-
-  if(to) to.textContent = state.recipient ? '亲爱的' + state.recipient + '：' : '给你：';
-  if(title) title.textContent = state.title || '圣诞快乐';
-  if(msg) msg.textContent = state.message || '';
-  if(sender) sender.textContent = state.sender || '';
-  if(dateEl) dateEl.textContent = (state.date || '').replace(/-/g, '.');
-  if(treeTo) { treeTo.textContent = state.recipient ? 'To ' + state.recipient : ''; treeTo.hidden = !state.recipient; }
-  if(treeMsg) treeMsg.textContent = state.message || '';
-  if(treeSign) treeSign.textContent = state.sender || '';
-
-  // 隐藏信封，显示贺卡
-  var envelope = document.getElementById('envelope-scene');
-  var cardScene = document.getElementById('card-scene');
-  var cardStage = document.getElementById('card-stage');
-  var openBtn = document.getElementById('open-btn');
-  var masthead = document.querySelector('.masthead');
-
-  if(envelope) envelope.hidden = true;
-  if(cardScene) cardScene.hidden = false;
-  if(cardStage) cardStage.dataset.open = 'true';
-  if(openBtn) { openBtn.hidden = false; openBtn.textContent = '合上贺卡'; }
-
-  // 封面隐藏，直接显示信纸
-  var cover = document.getElementById('cover');
-  var letterSheet = document.querySelector('.letter-sheet');
-  if(cover) cover.style.display = 'none';
-  if(letterSheet) letterSheet.style.display = '';
-
-  // 隐藏不需要的按钮
-  ['replay-btn','pause-btn','photos-btn','sound-btn','preview-btn','exit-preview','clear-screen-btn'].forEach(function(id){
-    var el = document.getElementById(id);
-    if(el) el.hidden = true;
-  });
-
-  // 背景改为浅色
-  document.body.style.background = '#faf9f7';
+  // WebGL2 可用，5 秒后检查是否正常
+  setTimeout(function(){
+    var sealBtn = document.getElementById('seal-open');
+    var envelope = document.getElementById('envelope-scene');
+    // 如果信封还是 hidden 或按钮还是 disabled，强制降级
+    if(!envelope || envelope.hidden || (sealBtn && sealBtn.disabled)){
+      forceShowCard();
+    }
+  }, 5000);
 })();
 </script>
 
