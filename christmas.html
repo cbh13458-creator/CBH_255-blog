@@ -5071,26 +5071,20 @@ if(texture2D(uWindowMask,vWindowUv).g<.25)discard;`)},v.customProgramCacheKey=()
   window.addEventListener('beforeunload',()=>{if(!gift)try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}});
   document.body.classList.toggle('gift-mode',gift);if(gift){$('gift-btn').hidden=true;$('draft-btn').hidden=true;$('export-style-btn').hidden=true;document.querySelector('.menu-file').hidden=true;}
   fillFields();renderPhotos();loadPhotos();setScene('tree');setCardOpen(false,true);if(gift){
-  // 检测 WebGL2
-  var _gl=null;try{_gl=document.createElement('canvas').getContext('webgl2');}catch(e){}
-  if(_gl){
-    setViewing(true);
-  }else{
-    // WebGL2 不可用：直接显示贺卡，跳过信封动画
-    viewing=true;
-    setEditor(false);
-    setScene('card');
-    setCardOpen(true,true);
-    var _cover=document.getElementById('cover');
-    var _sheet=document.querySelector('.letter-sheet');
-    if(_cover)_cover.style.display='none';
-    if(_sheet)_sheet.style.display='';
-    document.body.style.background='#faf9f7';
-    document.body.classList.remove('gift-running');
-    ['replay-btn','pause-btn','photos-btn','sound-btn','preview-btn','exit-preview','clear-screen-btn'].forEach(function(id){
-      var el=document.getElementById(id);if(el)el.hidden=true;
-    });
-  }
+  // 直接显示贺卡，跳过信封动画
+  viewing=true;
+  setEditor(false);
+  setScene('card');
+  setCardOpen(true,true);
+  var _cover=document.getElementById('cover');
+  var _sheet=document.querySelector('.letter-sheet');
+  if(_cover)_cover.style.display='none';
+  if(_sheet)_sheet.style.display='';
+  document.body.style.background='#faf9f7';
+  document.body.classList.remove('gift-running');
+  ['replay-btn','pause-btn','photos-btn','sound-btn','preview-btn','exit-preview','clear-screen-btn'].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.hidden=true;
+  });
 }$('save-status').textContent=storageProblem?'请下载可编辑副本':'已保存在本机';progress(0);requestAnimationFrame(frame);
   if(!gift)tree.start(true);
   const previousPause=tree.paused;
@@ -5160,10 +5154,18 @@ if(texture2D(uWindowMask,vWindowUv).g<.25)discard;`)},v.customProgramCacheKey=()
 
 
 <script>
-window.addEventListener('load',function(){
+function hideLoading(){
   var el=document.getElementById('xmas-loading');
   if(el){el.style.opacity='0';setTimeout(function(){el.remove()},500);}
-});
+}
+// DOMContentLoaded 就隐藏（不等所有资源）
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',hideLoading);
+}else{
+  hideLoading();
+}
+// 8 秒超时强制隐藏
+setTimeout(hideLoading,8000);
 </script>
 
 </body></html>
