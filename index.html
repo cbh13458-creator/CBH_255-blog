@@ -1643,7 +1643,8 @@
         '<h1 class="post-header__title" data-reveal style="--reveal-delay:80ms">' + esc(post.title) + '</h1>' +
         '<div class="post-header__meta" data-reveal style="--reveal-delay:160ms">' + formatDate(post.date) + ' · 脆香米</div>' +
       '</div>' +
-      '<div class="post-cover" data-reveal style="--reveal-delay:200ms"><img src="' + post.image + '" alt="' + esc(post.alt) + '"></div>' +
+      (post.christmas ? '' :
+      '<div class="post-cover" data-reveal style="--reveal-delay:200ms"><img src="' + post.image + '" alt="' + esc(post.alt) + '"></div>') +
       (post.group ?
         '<div class="group-card" data-reveal style="--reveal-delay:240ms"><div class="group-card__inner">' +
           '<div class="group-card__info">' +
@@ -1664,9 +1665,6 @@
               '<button class="xmas-btn xmas-btn--ghost" type="button" id="xmasNo">不看</button>' +
             '</div>' +
           '</div>' +
-        '</div>' +
-        '<div class="xmas-frame-wrap" id="xmasFrameWrap" style="display:none">' +
-          '<div class="xmas-frame"><iframe src="' + esc(post.christmas) + '" title="圣诞来信" loading="lazy"></iframe></div>' +
         '</div>' : '') +
       '<div class="post-end" data-reveal><span class="post-end__line"></span><span class="post-end__sign">— 脆香米</span><span class="post-end__line"></span></div>' +
       '<nav class="post-nav" aria-label="文章切换" data-reveal>' +
@@ -1688,18 +1686,11 @@
     // ===== 圣诞文章：看 / 不看 交互 =====
     if(post.christmas){
       var xmasChoice = document.getElementById("xmasChoice");
-      var xmasWrap = document.getElementById("xmasFrameWrap");
       var xmasYes = document.getElementById("xmasYes");
       var xmasNo = document.getElementById("xmasNo");
       if(xmasYes){
         xmasYes.addEventListener("click", function(){
-          xmasChoice.style.display = "none";
-          xmasWrap.style.display = "";
-          xmasWrap.setAttribute("data-reveal", "");
-          observeReveal();
-          setTimeout(function(){
-            xmasWrap.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block:"start"});
-          }, 80);
+          window.location.href = post.christmas;
         });
       }
       if(xmasNo){
